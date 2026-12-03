@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poker entre amis</title>
 <style>
 :root{--bg:#171019;--felt:#14505290;--f1:#16595a;--f2:#0a2d31;--brass:#dba94c;--ivory:#f7f2e6;--wine:#a33546;--mut:#a79fae;--serif:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,serif}
@@ -57,6 +57,28 @@ label{display:grid;gap:.3rem;color:var(--mut)}
 .panel p{margin:0;color:var(--mut)}
 .ban{position:fixed;top:0;left:0;right:0;background:var(--wine);text-align:center;padding:.5rem;z-index:9}
 @media(prefers-reduced-motion:reduce){.seat.on .pill{animation:none}button{transition:none}}
+
+button{touch-action:manipulation}
+html,body{height:100%}
+.game{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100dvh;min-height:280px;padding-top:env(safe-area-inset-top)}
+.top{width:100%;flex-wrap:nowrap;padding:.5rem .9rem;gap:.5rem}.top b{white-space:nowrap}
+.tbl{height:auto;min-height:0;margin:0 auto;width:min(100%,860px)}
+.felt{border-width:clamp(8px,2vmin,14px)}
+.board .cd{width:clamp(1.8rem,7vmin,3rem);height:clamp(2.6rem,10vmin,4.3rem)}
+.seat{width:clamp(72px,19vmin,128px)}
+.cs{min-height:2.4rem}.cs .cd{width:1.7rem;height:2.4rem;font-size:.8rem}
+.seat.me .cs{min-height:3.4rem}.seat.me .cs .cd{width:2.4rem;height:3.4rem;font-size:1rem}
+.msg{min-height:0;padding:.2rem 1rem;font-size:.8rem}
+.hintbig{position:relative;z-index:1;max-width:60%;text-align:center;color:#cfe6e2;font:italic 1.1rem var(--serif)}
+.bar{padding:.6rem .8rem calc(.7rem + env(safe-area-inset-bottom));background:#0f0a12;border-top:1px solid #2b2033;display:grid;gap:.5rem;justify-items:center;min-height:72px;align-content:center}
+.bar .row{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;max-width:560px}
+.bar .row>button{flex:1;min-height:46px;padding:.5rem .8rem}
+.bar .row>button.sm{flex:0 1 auto;min-height:38px;font-size:.9rem}
+.bar input[type=range]{flex:1;min-width:140px;padding:0;accent-color:var(--brass)}.bar input[type=number]{width:5.5rem}
+.hint{margin:0;color:var(--mut);text-align:center}
+.toast{position:fixed;bottom:6rem;left:50%;transform:translateX(-50%);background:var(--ivory);color:#1d1406;padding:.5rem 1rem;border-radius:999px;font-weight:600;z-index:20}
+@media(min-width:700px) and (min-height:640px){.cs .cd{width:2rem;height:2.8rem;font-size:.9rem}.cs{min-height:2.8rem}.seat.me .cs .cd{width:2.8rem;height:4rem;font-size:1.15rem}.seat.me .cs{min-height:4rem}}
+@media(max-height:520px){.top{padding:.3rem .8rem}.msg,.st{display:none}.cs{min-height:1.9rem}.cs .cd{width:1.3rem;height:1.85rem;font-size:.7rem}.seat.me .cs{min-height:2.6rem}.seat.me .cs .cd{width:1.8rem;height:2.6rem;font-size:.85rem}.pill{padding:.1rem .4rem}.felt{inset:14% 6%}.board .cd{width:1.6rem;height:2.3rem;font-size:.8rem}.bar{padding:.4rem .8rem;min-height:0}.bar .row>button{min-height:38px}.hintbig{display:none}}
 </style>
 </head>
 <body>
@@ -145,6 +167,7 @@ function send(m){if(isHost){if(m.t=="act")act(0,m.a,m.x);else if(m.t=="rebuy")re
 const CFG={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}]}};
 function rc(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[rnd(a.length)];return s}
 function getName(){const n=($("#nm")||{}).value;const v=(n||ls("pkn")).trim();if(!v){home("Entre ton prénom d’abord.");return ""}ls("pkn",v);return v}
+function cleanCode(s){s=String(s).trim();if(s.includes("#"))s=s.split("#").pop();return s.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,5)}
 function busy(t){$("#app").innerHTML=`<div class=home><div class=fan><i class="cd r">A<span>♥</span></i><i class=cd>A<span>♠</span></i></div><h1>Poker entre amis</h1><p>${t}</p></div>`}
 function hostGame(){const n=getName();if(!n)return;if(typeof Peer=="undefined")return home("La bibliothèque réseau n’a pas pu se charger. Désactive ton bloqueur de pub ou essaie un autre navigateur (Chrome, Firefox, Safari).");busy("Création de la table…");isHost=true;code=rc();peer=new Peer("pkr-"+code,CFG);
  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
@@ -156,7 +179,7 @@ function hostGame(){const n=getName();if(!n)return;if(typeof Peer=="undefined")r
   else if(c.pi!=null){if(m.t=="act")act(c.pi,m.a,m.x);else if(m.t=="rebuy")rebuy(c.pi)}});
   c.on("close",()=>{const i=c.pi;if(i!=null&&conns[i]===c){S.players[i].conn=false;log(S.players[i].name+" a été déconnecté");
    if(S.phase=="hand"&&S.turn==i)turnStart();else push()}})})}
-function join(c){const n=getName();if(!n)return;code=(c||$("#cd").value).trim().toUpperCase();if(!code)return;if(typeof Peer=="undefined")return home("La bibliothèque réseau n’a pas pu se charger. Désactive ton bloqueur de pub ou essaie un autre navigateur (Chrome, Firefox, Safari).");busy("Connexion à la table "+code+"…");
+function join(c){const n=getName();if(!n)return;code=cleanCode(c||$("#cd").value);if(!code)return;if(typeof Peer=="undefined")return home("La bibliothèque réseau n’a pas pu se charger. Désactive ton bloqueur de pub ou essaie un autre navigateur (Chrome, Firefox, Safari).");busy("Connexion à la table "+code+"…");
  peer=new Peer(undefined,CFG);peer.on("open",()=>{const cn=peer.connect("pkr-"+code,{reliable:true});up=cn;
   setTimeout(()=>{if(!cn.open)home("Connexion impossible avec l’hôte. Vérifie que l’hôte a bien gardé son onglet ouvert, puis réessaie. Si ça persiste, essaie un autre réseau (Wi-Fi ↔ 4G).")},15000);
   cn.on("open",()=>cn.send({t:"join",n,k:tok}));cn.on("data",render);
@@ -165,33 +188,35 @@ function join(c){const n=getName();if(!n)return;code=(c||$("#cd").value).trim().
 
 /* ---------- Interface ---------- */
 function home(msg){document.body.className="";$("#app").innerHTML=`<div class=home><div class=fan><i class="cd r">A<span>♥</span></i><i class=cd>A<span>♠</span></i></div><h1>Poker entre amis</h1><p>Texas Hold’em, sans limite. 1 000 jetons chacun, blindes 10/20.</p>
-<label>Ton prénom<input id=nm maxlength=14 value="${esc(ls("pkn"))}"></label>
+<label>Ton prénom<input id=nm maxlength=14 autocomplete=nickname value="${esc(ls("pkn"))}" onkeydown="if(event.key=='Enter')document.querySelector('.pri').click()"></label>
 ${hashCode?`<button class=pri onclick="join('${esc(hashCode)}')">Rejoindre la table ${esc(hashCode)}</button><button onclick="location.hash='';location.reload()">Créer ma propre table</button>`
-:`<button class=pri onclick=hostGame()>Créer une table</button><div class=or>ou rejoindre une table</div><input id=cd placeholder="Code de la table" maxlength=5 style="text-transform:uppercase"><button onclick=join()>Rejoindre</button>`}
+:`<button class=pri onclick=hostGame()>Créer une table</button><div class=or>ou rejoindre une table</div><input id=cd placeholder="Code ou lien de la table" autocomplete=off><button onclick=join()>Rejoindre</button>`}
 ${msg?`<p class=err>${esc(msg)}</p>`:""}</div>`}
 const card=n=>n<0?'<i class="cd bk"></i>':`<i class="cd${(n/13|0)==1||(n/13|0)==2?" r":""}">${"23456789TJQKA"[n%13].replace("T","10")}<span>${SU[n/13|0]}</span></i>`;
 function setRv(f){const m=V.pl[V.me],mx=m.b+m.c,mn=Math.min(V.cur+V.min,mx);rv=Math.max(mn,Math.min(mx,Math.round((V.cur+(V.pot+V.cur-m.b)*f)/10)*10));render(V)}
 function link(){return location.origin+location.pathname+"#"+code}
-function copyLink(){const l=link();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>alert("Lien copié ! Envoie-le à tes amis."),()=>prompt("Copie ce lien :",l))}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function copyLink(){const l=link();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast("Lien copié !"),()=>prompt("Copie ce lien :",l))}
+function invite(){const l=link();if(navigator.share)navigator.share({title:"Poker entre amis",text:"Rejoins ma table de poker :",url:l}).catch(()=>{});else copyLink()}
 function status(p,v,i){if(!p.o)return "hors ligne";if(v.ph=="showdown"&&(p.w||p.hn))return(p.w?"+"+p.w+" ":"")+p.hn;
  if(p.f)return "couché";if(p.a)return "tapis";if(p.b)return "mise "+p.b;if(!p.h&&v.ph=="hand")return "attend la prochaine main";return ""}
-function render(v){if(v.full)return home("La table est pleine (9 joueurs).");V=v;const me=v.pl[v.me],mine=v.turn==v.me&&v.ph=="hand",live=v.ph=="lobby"||v.ph=="wait";
- const n=v.pl.length,seat=(p,i)=>{const a=(90+(i-v.me)*360/n)*Math.PI/180,x=50+39*Math.cos(a),y=50+42*Math.sin(a);
- return `<div class="seat${i==v.turn?" on":""}${i==v.me?" me":""}${p.f||(!p.h&&v.ph!="lobby")?" dim":""}${v.ph=="showdown"&&p.w?" win":""}" style="left:${x}%;top:${y}%"><div class=cs>${p.k.map(card).join("")}</div><div class=pill><div class=nm>${esc(p.n)}${i==v.me?" (toi)":""}${i==v.dealer&&!live?" <u>D</u>":""}</div><div class=ch>${p.c}</div></div><div class=st>${status(p,v,i)}</div></div>`};
- let h=`<div class=top><b>Poker entre amis</b><span>Table ${esc(code)}</span><button onclick=copyLink()>Copier le lien d’invitation</button></div>
-<div class=tbl><div class=felt><div class=board>${[0,1,2,3,4].map(i=>v.board[i]!=null?card(v.board[i]):'<i class="cd em"></i>').join("")}</div><div class=pot>${v.pot?"Pot : "+v.pot:""}</div></div>${v.pl.map(seat).join("")}</div>
-<div class=msg>${v.log.map(esc).join("<br>")}</div>`;
- if(live){const ok=v.pl.filter(p=>p.c>0&&p.o).length>=2;
-  h+=`<div class=panel>${v.pl.length<2?`<p>Envoie ce lien à tes amis pour qu’ils te rejoignent :</p><p><b style="color:var(--ivory)">${esc(link())}</b></p>`:""}
-  ${isHost?`<button class=pri ${ok?"":"disabled"} onclick=startHand()>${v.ph=="wait"?"Relancer une main":"Lancer la partie"}</button>${ok?"":"<p>Il faut au moins 2 joueurs avec des jetons.</p>"}`:"<p>En attente du lancement par l’hôte…</p>"}</div>`}
- if(me.c==0&&(v.ph!="hand"||!me.h))h+=`<div class=panel><button class=pri onclick="send({t:'rebuy'})">Racheter 1 000 jetons</button></div>`;
- if(mine){const call=Math.min(v.cur-me.b,me.c),mx=me.b+me.c,mn=Math.min(v.cur+v.min,mx),can=mx>v.cur;
-  if(rv<mn||rv>mx)rv=mn;
-  h+=`<div class=act><div class=row><button class=dg onclick="send({t:'act',a:'fold'})">Se coucher</button><button class=pri onclick="send({t:'act',a:'call'})">${call?(call>=me.c?"Tapis "+call:"Suivre "+call):"Check"}</button></div>
-  ${can?`<div class=row><input type=range id=rs min=${mn} max=${mx} step=10 value=${rv} oninput="rv=+this.value;$('#rn').value=rv"><input type=number id=rn min=${mn} max=${mx} value=${rv} onchange="rv=+this.value;$('#rs').value=rv"><button onclick="send({t:'act',a:'raise',x:rv})">${v.cur?"Relancer":"Miser"}</button><button onclick="send({t:'act',a:'raise',x:${mx}})">Tapis</button></div><div class=row><button class=sm onclick="setRv(.5)">½ pot</button><button class=sm onclick="setRv(.75)">¾ pot</button><button class=sm onclick="setRv(1)">Pot</button></div>`:""}</div>`}
- else if(v.ph=="hand"&&isHost&&v.turn>=0)h+=`<div class=panel><p>C’est à ${esc(v.pl[v.turn].n)} de jouer.</p><button onclick="act(S.turn,'fold')">Le coucher d’office</button></div>`;
- else if(v.ph=="hand"&&v.turn>=0)h+=`<div class=panel><p>C’est à ${esc(v.pl[v.turn].n)} de jouer.</p></div>`;
- $("#app").innerHTML=h}
+let rz=false;
+function render(v){if(v.full)return home("La table est pleine (9 joueurs).");V=v;
+ const me=v.pl[v.me],mine=v.turn==v.me&&v.ph=="hand",live=v.ph=="lobby"||v.ph=="wait",n=v.pl.length;if(!mine)rz=false;
+ const seat=(p,i)=>{const a=(90+(i-v.me)*360/n)*Math.PI/180,x=50+39*Math.cos(a),y=50+(innerHeight<520?33:39)*Math.sin(a);
+  return `<div class="seat${i==v.turn?" on":""}${i==v.me?" me":""}${p.f||(!p.h&&v.ph!="lobby")?" dim":""}${v.ph=="showdown"&&p.w?" win":""}" style="left:${x}%;top:${y}%"><div class=cs>${p.k.map(card).join("")}</div><div class=pill><div class=nm>${esc(p.n)}${i==v.me?" (toi)":""}${i==v.dealer&&!live?" <u>D</u>":""}</div><div class=ch>${p.c}</div></div><div class=st>${status(p,v,i)}</div></div>`};
+ let bar="";
+ if(mine){const call=Math.min(v.cur-me.b,me.c),mx=me.b+me.c,mn=Math.min(v.cur+v.min,mx),can=mx>v.cur&&call<me.c;if(rv<mn||rv>mx)rv=mn;
+  bar=`<div class=row><button class=dg onclick="rz=false;send({t:'act',a:'fold'})">Se coucher</button><button class=pri onclick="rz=false;send({t:'act',a:'call'})">${call?(call>=me.c?"Tapis "+call:"Suivre "+call):"Check"}</button>${can?`<button onclick="rz=!rz;render(V)">${v.cur?"Relancer":"Miser"}</button>`:""}</div>`;
+  if(rz&&can)bar+=`<div class=row><input type=range id=rs min=${mn} max=${mx} step=10 value=${rv} oninput="rv=+this.value;$('#rn').value=rv;$('#rl').textContent=rv"><input type=number id=rn min=${mn} max=${mx} value=${rv} onchange="rv=Math.max(${mn},Math.min(${mx},+this.value||${mn}));$('#rs').value=rv;$('#rl').textContent=rv"></div><div class=row><button class=sm onclick="setRv(.5)">½ pot</button><button class=sm onclick="setRv(.75)">¾ pot</button><button class=sm onclick="setRv(1)">Pot</button><button class=sm onclick="rz=false;send({t:'act',a:'raise',x:${mx}})">Tapis</button></div><div class=row><button class=pri onclick="rz=false;send({t:'act',a:'raise',x:rv})">${v.cur?"Relancer à ":"Miser "}<span id=rl>${rv}</span></button></div>`}
+ else if(live){const ok=v.pl.filter(p=>p.c>0&&p.o).length>=2;
+  bar=isHost?`<div class=row><button onclick=invite()>Inviter des amis</button><button class=pri ${ok?"":"disabled"} onclick=startHand()>${v.ph=="wait"?"Relancer une main":"Lancer la partie"}</button></div>${ok?"":"<p class=hint>Il faut au moins 2 joueurs avec des jetons.</p>"}`:`<p class=hint>En attente du lancement par l’hôte…</p>`}
+ else if(v.ph=="hand"&&v.turn>=0){bar=`<p class=hint>Au tour de ${esc(v.pl[v.turn].n)}…</p>`+(isHost?`<div class=row><button class=sm onclick="act(S.turn,'fold')">Le coucher d’office</button></div>`:"")}
+ else bar=`<p class=hint>Prochaine main dans un instant…</p>`;
+ if(me.c==0&&(v.ph!="hand"||!me.h))bar+=`<div class=row><button class=pri onclick="send({t:'rebuy'})">Racheter 1 000 jetons</button></div>`;
+ $("#app").innerHTML=`<div class=game><div class=top><b>Poker entre amis</b><span>${esc(code)}</span><button onclick=invite()>Inviter</button></div>
+<div class=tbl><div class=felt>${live?`<div class=hintbig>${n<2?"Invite tes amis avec le bouton « Inviter »":"Tout le monde est prêt ? L’hôte lance la partie."}</div>`:`<div class=board>${[0,1,2,3,4].map(i=>v.board[i]!=null?card(v.board[i]):'<i class="cd em"></i>').join("")}</div><div class=pot>${v.pot?"Pot : "+v.pot:""}</div>`}</div>${v.pl.map(seat).join("")}</div>
+<div class=msg>${v.log.slice(-2).map(esc).join("<br>")}</div><div class=bar>${bar}</div></div>`}
 
 if(hashCode&&ls("pkn"))join(hashCode);else home();
 </script>
