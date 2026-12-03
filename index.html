@@ -126,9 +126,11 @@ function push(){Object.entries(conns).forEach(([i,c])=>{if(c.open&&S.players[i]&
 function send(m){if(isHost){if(m.t=="act")act(0,m.a,m.x);else if(m.t=="rebuy")rebuy(0)}else if(up)up.send(m)}
 
 /* ---------- Réseau ---------- */
+const CFG={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}]}};
 function rc(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[rnd(a.length)];return s}
 function getName(){const n=($("#nm")||{}).value;const v=(n||ls("pkn")).trim();if(!v){home("Entre ton prénom d’abord.");return ""}ls("pkn",v);return v}
-function hostGame(){const n=getName();if(!n)return;isHost=true;code=rc();peer=new Peer("pkr-"+code);
+function hostGame(){const n=getName();if(!n)return;isHost=true;code=rc();peer=new Peer("pkr-"+code,CFG);
+ peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
  peer.on("open",()=>{S={players:[],phase:"lobby",board:[],deck:[],dealer:-1,turn:-1,cur:0,minRaise:BB,log:[]};addPlayer(n,tok);push()});
  peer.on("error",e=>{if(e.type=="unavailable-id"){peer.destroy();hostGame()}else home("Erreur réseau : "+e.type)});
  peer.on("connection",c=>{c.on("data",m=>{
@@ -138,7 +140,8 @@ function hostGame(){const n=getName();if(!n)return;isHost=true;code=rc();peer=ne
   c.on("close",()=>{const i=c.pi;if(i!=null&&conns[i]===c){S.players[i].conn=false;log(S.players[i].name+" a été déconnecté");
    if(S.phase=="hand"&&S.turn==i)turnStart();else push()}})})}
 function join(c){const n=getName();if(!n)return;code=(c||$("#cd").value).trim().toUpperCase();if(!code)return;
- peer=new Peer();peer.on("open",()=>{const cn=peer.connect("pkr-"+code,{reliable:true});up=cn;
+ peer=new Peer(undefined,CFG);peer.on("open",()=>{const cn=peer.connect("pkr-"+code,{reliable:true});up=cn;
+  setTimeout(()=>{if(!cn.open)home("Connexion impossible avec l’hôte. Vérifie que l’hôte a bien gardé son onglet ouvert, puis réessaie. Si ça persiste, essaie un autre réseau (Wi-Fi ↔ 4G).")},15000);
   cn.on("open",()=>cn.send({t:"join",n,k:tok}));cn.on("data",render);
   cn.on("close",()=>{document.body.insertAdjacentHTML("beforeend","<div class=ban>Connexion perdue — reconnexion…</div>");setTimeout(()=>{location.hash=code;location.reload()},2500)})});
  peer.on("error",e=>home(e.type=="peer-unavailable"?"Table introuvable. Vérifie le code et demande à l’hôte de garder son onglet ouvert.":"Erreur réseau : "+e.type))}
