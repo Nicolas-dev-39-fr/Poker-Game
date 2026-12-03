@@ -1,401 +1,177 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le Tapis Vert – Poker Texas Hold'em gratuit</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<title>Poker entre amis</title>
 <style>
-*{box-sizing:border-box;margin:0}
-:root{--gold:#e3b04b;--ink:#f4efe1;--felt1:#17805a;--felt2:#0a4a35}
-body{font-family:system-ui,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#1d3a36,#0a1214 65%) fixed;color:var(--ink);min-height:100vh}
-h1,h2{font-family:Fraunces,Georgia,serif}
-.hidden{display:none!important}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6rem 1.05rem;font-weight:700;background:linear-gradient(#f2cd6b,#c4952c);color:#2a1d00;transition:.15s}
-button:hover{filter:brightness(1.1)}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-button.sec{background:#243439;color:var(--ink)}button.red{background:linear-gradient(#e0584f,#a52a24);color:#fff}button.grn{background:linear-gradient(#3fb877,#1e7d4b);color:#fff}
-input[type=text],input[type=password]{width:100%;padding:.75rem;border-radius:10px;border:1px solid #fff3;background:#0b1517;color:var(--ink);font:inherit;margin-top:.35rem}
-#auth,#home,#lobby{min-height:100vh;display:grid;place-items:center;padding:1rem}
-.card-auth{width:min(420px,100%);background:#101c1ecc;border:1px solid #e3b04b55;border-radius:20px;padding:2rem;box-shadow:0 20px 60px #000a}
-.card-auth h1{font-size:2.4rem;line-height:1;margin-bottom:.4rem}.card-auth p{opacity:.75;margin-bottom:1.2rem}
-.card-auth label{display:block;margin-top:.8rem;font-size:.9rem}.row{display:flex;gap:.6rem;margin-top:1.2rem}.row button{flex:1}
-#err{color:#ff8a80;min-height:1.3em;margin-top:.7rem;font-size:.9rem}
-.suits{font-size:1.6rem;letter-spacing:.4rem;margin-bottom:.8rem}.suits span:nth-child(even){color:#e5484d}
-header{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.7rem 1rem;background:#0a1214cc;border-bottom:1px solid #e3b04b44}
-header h2{font-size:1.4rem;margin-right:auto}header .pill{background:#243439;border-radius:99px;padding:.35rem .8rem;font-weight:700}
-header button{padding:.45rem .8rem}
-.tw{max-width:1000px;margin:0 auto;padding:34px 60px 120px}
-.table{position:relative;aspect-ratio:1.75;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,var(--felt1),var(--felt2) 75%);border:14px solid #4b2e1b;box-shadow:0 0 0 3px #e3b04b88,inset 0 0 60px #0008,0 25px 50px #000a}
-.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
-#pot{font-weight:800;margin-bottom:.5rem;color:var(--gold);text-shadow:0 1px 3px #000}
-#board{display:flex;gap:6px;justify-content:center;--cw:clamp(30px,5.5vw,54px)}
-.card{width:var(--cw,40px);height:calc(var(--cw,40px)*1.4);background:#fbf8ee;color:#16120e;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--cw,40px)*.38);line-height:1;box-shadow:0 2px 6px #0009}
-.card i{font-style:normal;font-size:1.25em}.card.red{color:#c8202a}
-.card.back{background:repeating-linear-gradient(45deg,#7a1f2b 0 5px,#5c1620 5px 10px);border:2px solid #fbf8ee}
-.card.empty{background:#0002;box-shadow:none;border:2px dashed #fff3}
-.seat{position:absolute;transform:translate(-50%,-50%);width:116px;text-align:center;background:#0b1214dd;border:2px solid #fff2;border-radius:14px;padding:6px;font-size:.78rem;transition:.2s}
-.seat .cards{display:flex;gap:3px;justify-content:center;min-height:calc(var(--cw)*1.4);--cw:34px}
-.seat.me{width:150px}.seat.me .cards{--cw:clamp(44px,6.5vw,62px)}
-.seat.turn{border-color:var(--gold);box-shadow:0 0 20px var(--gold)}.seat.fold{opacity:.4}.seat.win{border-color:#4ade80;box-shadow:0 0 24px #4ade80}
-.nm{font-weight:700;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch{color:var(--gold);font-weight:700}
-.lb{min-height:1.3em;font-style:italic;opacity:.9}.bet{background:var(--gold);color:#2a1d00;border-radius:99px;padding:0 7px;font-weight:800;font-style:normal}
-.dl{display:inline-block;background:#fff;color:#000;border-radius:50%;width:17px;height:17px;line-height:17px;font-size:.65rem;margin-left:5px}
-#msg{text-align:center;margin:1.4rem 0 .8rem;min-height:1.5em;font-size:1.05rem}
-#bar{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;align-items:center}
-.rz{display:flex;align-items:center;gap:.5rem}.rz input{width:150px;accent-color:var(--gold)}
-footer{text-align:center;opacity:.5;font-size:.8rem;padding-bottom:1.5rem}
-#modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:1rem;z-index:9}
-#mbox{width:min(640px,100%);max-height:88vh;overflow:auto;background:#101c1e;border:1px solid #e3b04b66;border-radius:18px;padding:1.5rem 1.6rem}
-#mbox h2{margin-bottom:.6rem}#mbox h3{margin:1rem 0 .3rem;color:var(--gold)}#mbox p,#mbox li{line-height:1.5;font-size:.95rem}#mbox ul,#mbox ol{padding-left:1.2rem}
-#mbox table{width:100%;border-collapse:collapse;font-size:.92rem}#mbox td{padding:.3rem .2rem;border-bottom:1px solid #fff1}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin:.8rem 0}.stats div{background:#0b1517;border-radius:12px;padding:.7rem}.stats b{display:block;font-size:1.3rem;color:var(--gold)}
-.row input{margin:0;flex:2}#lp{margin:.8rem 0;padding-left:1.2rem;line-height:1.6}
-#st{min-height:2.6em;font-size:.92rem;line-height:1.4}#lt{margin-top:1rem;color:var(--gold)}#lp{list-style:none;padding:0}#lp li{background:#0b1517;border-radius:10px;padding:.55rem .8rem;margin:.35rem 0}button:disabled{opacity:.4;cursor:not-allowed}.ok{color:#4ade80}.er{color:#ff8a80}
-#fl{list-style:none;padding:0;margin:.6rem 0 0}#fl li{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:#0b1517;border-radius:10px;padding:.5rem .7rem;margin:.35rem 0;font-size:.92rem}#fl button{padding:.3rem .6rem}#fl li>button:last-child{margin-left:auto}#fs{font-size:.85rem;min-height:1.2em;margin-top:.4rem}code.mc{background:#0b1517;border:1px solid #e3b04b66;border-radius:8px;padding:.15rem .5rem;font-size:1.05rem;letter-spacing:.12em;color:var(--gold)}
-@media(max-width:640px){.tw{padding:30px 46px 120px}.seat{width:92px;font-size:.68rem}.seat.me{width:130px}.seat .cards{--cw:26px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--bg:#14181f;--felt:#1d4a46;--felt2:#163a37;--brass:#d1a24a;--ivory:#f6f1e4;--wine:#8e2f3b;--mut:#9aa6a4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.4 system-ui,sans-serif;min-height:100vh}
+h1,.ch,.pot{font-family:"Iowan Old Style",Georgia,serif}
+button{font:inherit;color:var(--ivory);background:#26303a;border:1px solid #3a4652;border-radius:8px;padding:.6rem 1rem;cursor:pointer}
+button:hover{border-color:var(--brass)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+button.pri{background:var(--brass);color:#1a1405;border-color:var(--brass);font-weight:600}
+button.dg{background:var(--wine);border-color:var(--wine)}
+input{font:inherit;padding:.6rem .8rem;border-radius:8px;border:1px solid #3a4652;background:#0e1218;color:var(--ivory);width:100%}
+.home{max-width:380px;margin:12vh auto;padding:0 1.2rem;display:grid;gap:.9rem}
+.home h1{font-size:2.6rem;margin:0}.home p{margin:0;color:var(--mut)}
+.or{text-align:center;color:var(--mut)}.err{color:#e58a96!important}
+label{display:grid;gap:.3rem;color:var(--mut)}
+.top{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:.7rem 1rem;flex-wrap:wrap}
+.top b{font-family:Georgia,serif;font-size:1.2rem}.top span{color:var(--brass);letter-spacing:.08em}
+.felt{margin:.5rem auto;max-width:640px;background:radial-gradient(ellipse at center,var(--felt),var(--felt2));border:6px solid #2b2218;border-radius:999px/60%;padding:1.6rem 1rem;text-align:center;min-height:210px;display:grid;gap:.5rem;align-content:center;box-shadow:inset 0 0 40px #0006}
+.board{display:flex;gap:.4rem;justify-content:center}
+.pot{font-size:1.5rem;color:var(--brass)}.msg{font-size:.85rem;color:#cfe0dc;min-height:2.4em}
+.cd{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:2.5rem;height:3.5rem;border-radius:6px;background:var(--ivory);color:#15181d;font:600 1.05rem/1 Georgia,serif;font-style:normal}
+.cd.r{color:#a42a38}.cd.em{background:#0003;border:1px dashed #fff3}
+.cd.bk{background:repeating-linear-gradient(45deg,var(--wine) 0 4px,#6d2230 4px 8px);border:2px solid var(--ivory)}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;max-width:760px;margin:.6rem auto;padding:0 .8rem}
+.seat{background:#1c232c;border:2px solid #2d3743;border-radius:10px;padding:.6rem;display:grid;gap:.3rem}
+.seat.me{border-color:#5d6d7c}.seat.on{border-color:var(--brass);box-shadow:0 0 0 2px #d1a24a55}.seat.dim{opacity:.5}
+.seat .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat u{background:var(--brass);color:#1a1405;text-decoration:none;border-radius:50%;padding:0 .4rem;font-size:.75rem;font-weight:700}
+.ch{font-size:1.2rem;color:var(--brass)}.cs{display:flex;gap:.25rem;min-height:3.5rem}
+.cs .cd{width:2rem;height:2.8rem;font-size:.9rem}.st{font-size:.8rem;color:var(--mut);min-height:1.2em}
+.act{position:sticky;bottom:0;background:#0e1218ee;border-top:1px solid #2d3743;padding:.8rem;margin-top:1rem}
+.act .row{max-width:640px;margin:0 auto;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:center}
+.act .row+.row{margin-top:.5rem}.act input[type=range]{width:auto;flex:1;min-width:120px;padding:0}
+.act input[type=number]{width:6rem}
+.panel{max-width:640px;margin:1rem auto;padding:0 1rem;text-align:center;display:grid;gap:.6rem;justify-items:center}
+.panel p{margin:0;color:var(--mut)}
+.ban{position:fixed;top:0;left:0;right:0;background:var(--wine);text-align:center;padding:.5rem}
 </style>
 </head>
 <body>
- 
-<section id="auth" class="hidden">
- <div class="card-auth">
-  <div class="suits"><span>♠</span><span>♥</span><span>♣</span><span>♦</span></div>
-  <h1>Le Tapis Vert</h1>
-  <p>Poker Texas Hold'em gratuit. Créez un compte pour garder vos jetons et suivre votre progression.</p>
-  <label>Pseudo<input type="text" id="un" autocomplete="username" maxlength="16"></label>
-  <label>Mot de passe<input type="password" id="pw" autocomplete="current-password"></label>
-  <label>E-mail <small style="opacity:.6">(à l'inscription, pour récupérer votre mot de passe)</small><input type="text" id="em" autocomplete="email" inputmode="email"></label>
-  <div id="err" role="alert"></div>
-  <div class="row"><button class="sec" onclick="auth('log')">Se connecter</button><button onclick="auth('reg')">Créer un compte</button></div>
-  <button class="sec" style="margin-top:.8rem;width:100%" onclick="forgot()">Mot de passe oublié ?</button>
- </div>
-</section>
- 
-<section id="home" class="hidden"><div class="card-auth"><h1>Salle de jeu</h1><p id="fb" class="er hidden" role="alert">⚠ Le jeu est ouvert depuis un fichier de votre ordinateur : vos amis ne peuvent pas vous rejoindre tant qu'il n'est pas mis en ligne (voir le fichier LISEZ-MOI.md).</p><p>Bonjour <b id="hn"></b>. Créez une table et envoyez le lien à vos amis, ou rejoignez-en une avec son code.</p>
-<button style="width:100%" onclick="hostTable()">Créer une table pour mes amis</button>
-<div class="row"><input type="text" id="jc" placeholder="Code de la table" maxlength="5"><button class="sec" onclick="join($('#jc').value.trim())">Rejoindre</button></div>
-<div class="row"><button class="sec" onclick="solo()">Jouer seul contre des bots</button><button class="sec" onclick="logout()">Déconnexion</button></div>
-<h3 style="margin-top:1.4rem;color:var(--gold)">Mes amis</h3>
-<p style="margin:.3rem 0">Votre code ami : <code class="mc" id="mc"></code> <button class="sec" style="padding:.25rem .6rem" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#mc').textContent)">Copier</button></p>
-<div class="row" style="margin-top:.6rem"><input type="text" id="fc" placeholder="Code d'un ami" maxlength="6"><button class="sec" onclick="addFriend()">Ajouter</button></div>
-<div id="fs" role="status"></div><ul id="fl"></ul></div></section>
-<section id="lobby" class="hidden"><div class="card-auth"><h1>Table <span id="code"></span></h1>
-<p id="st"></p>
-<div class="row" id="lkr" style="margin-top:0"><input type="text" id="lk" readonly onclick="this.select()" aria-label="Lien de la table"><button class="sec" id="cp" onclick="copyLink()">Copier</button></div>
-<h3 id="lt"></h3><ul id="lp"></ul>
-<label id="bl"><input type="checkbox" id="bots" onchange="updGo()"> Compléter avec des bots (jusqu'à 5 joueurs)</label>
-<p id="wt" style="margin:.6rem 0 0"></p>
-<div class="row" id="hs"><button id="go" onclick="startGame($('#bots').checked)" disabled>Lancer la partie</button></div>
-<div class="row"><button class="sec" onclick="location.hash='';location.reload()">Quitter la table</button></div></div></section>
-<section id="game" class="hidden">
- <header>
-  <h2>♠ Le Tapis Vert</h2>
-  <span class="pill" id="hl"></span><span class="pill">🪙 <span id="hc"></span></span>
-  <button class="sec" onclick="rules()">Règles</button><button class="sec" onclick="profile()">Profil</button><button class="sec" onclick="logout()">Déconnexion</button>
- </header>
- <div class="tw">
-  <div class="table"><div id="seats"></div><div class="mid"><div id="pot"></div><div id="board"></div></div></div>
-  <div id="msg" aria-live="polite"></div>
-  <div id="bar"></div>
- </div>
- <footer>Jeu gratuit · jetons virtuels, aucun argent réel · blinds 10 / 20</footer>
-</section>
- 
-<div id="modal" class="hidden" onclick="if(event.target===this)closeM()"><div id="mbox"></div></div>
- 
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SU=['♠','♥','♦','♣'],RK=['','','2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const HN=['Carte haute','Paire','Double paire','Brelan','Suite','Couleur','Full','Carré','Quinte flush'];
-const SB=10,BB=20,START=1000,P5=759375,TITLES=['Débutant','Amateur','Habitué','Joueur confirmé','Pro','Légende'];
-const all=()=>{try{return JSON.parse(localStorage.getItem('pk_users')||'{}')}catch(e){return{}}},put=o=>localStorage.setItem('pk_users',JSON.stringify(o));
-let U,K,P,G;
- 
-/* ---------- Comptes (stockés dans le navigateur) ---------- */
-async function hash(p,salt){
- if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
- let h=0;for(const c of salt+p)h=(h*31+c.charCodeAt(0))|0;return'f'+h}
-async function auth(mode){
- const n=$('#un').value.trim(),pw=$('#pw').value,err=$('#err'),k=n.toLowerCase(),us=all();err.textContent='';
- if(mode=='reg'){
-  if(!/^[\w\-]{3,16}$/.test(n))return err.textContent='Pseudo : 3 à 16 caractères (lettres, chiffres, _ ou -).';
-  if(pw.length<6)return err.textContent='Mot de passe : 6 caractères minimum.';
-  const em=$('#em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err.textContent='Adresse e-mail invalide : elle sert à récupérer votre mot de passe.';
-  if(us[k])return err.textContent='Ce pseudo est déjà pris. Choisissez-en un autre.';
-  const salt=Math.random().toString(36).slice(2);
-  us[k]={name:n,salt,hash:await hash(pw,salt),chips:START,email:em,code:mkCode(),friends:[],hands:0,wins:0,best:-1,bestName:'',biggest:0,rebuys:0,joined:Date.now()};put(us);
- }else{const u=us[k];if(!u||u.hash!==await hash(pw,u.salt))return err.textContent='Pseudo ou mot de passe incorrect.'}
- localStorage.setItem('pk_session',k);enter(k)}
-function logout(){localStorage.removeItem('pk_session');location.reload()}
-function save(){const us=all();us[K]=U;put(us)}
-const level=()=>Math.floor((U.hands+U.wins*4)/25)+1;
-function head(){$('#hl').textContent='Niv. '+level()+' · '+TITLES[Math.min(5,Math.floor(level()/3))];$('#hc').textContent=U.chips}
- 
+const $=s=>document.querySelector(s),BB=20,SB=10,START=1000,SU="♠♥♦♣";
+const NAMES=["Carte haute","Paire","Double paire","Brelan","Quinte","Couleur","Full","Carré","Quinte flush"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const ls=(k,v)=>{try{if(v!==undefined)localStorage[k]=v;return localStorage[k]||""}catch(e){return ""}};
+let S=null,peer,up,isHost=false,code="",tok=ls("pkt")||(ls("pkt",Math.random().toString(36).slice(2)+Date.now().toString(36)),ls("pkt")),V=null,rv=0,conns={};
+const hashCode=(location.hash||"").slice(1).toUpperCase();
+
 /* ---------- Évaluation des mains ---------- */
-function ev5(c){
- const r=c.map(x=>x.r).sort((a,b)=>b-a),fl=c.every(x=>x.s==c[0].s),n={};r.forEach(v=>n[v]=(n[v]||0)+1);
- const g=Object.keys(n).map(Number).sort((a,b)=>n[b]-n[a]||b-a);
- const st=g.length==5&&(r[0]-r[4]==4||(r[0]==14&&r[1]==5));let k=g;if(st&&r[0]==14&&r[1]==5)k=[5,4,3,2,1];
- const cat=st&&fl?8:n[g[0]]==4?7:n[g[0]]==3&&n[g[1]]==2?6:fl?5:st?4:n[g[0]]==3?3:n[g[0]]==2&&n[g[1]]==2?2:n[g[0]]==2?1:0;
- let s=cat;for(let i=0;i<5;i++)s=s*15+(k[i]||0);return s}
-function best(cs){let m=0;(function f(st,ch){if(ch.length==5){m=Math.max(m,ev5(ch));return}for(let i=st;i<cs.length;i++)f(i+1,[...ch,cs[i]])})(0,[]);return m}
-function hname(s){const c=Math.floor(s/P5);return c==8&&Math.floor(s/50625)%15==14?'Quinte flush royale':HN[c]}
- 
-/* ---------- Affichage ---------- */
-const ch=c=>c?`<div class="card ${c.s==1||c.s==2?'red':''}"><b>${RK[c.r]}</b><i>${SU[c.s]}</i></div>`:'<div class="card back"></div>';
-const say=t=>{G.msg=t};
-let seatN=0,lastEnd=0,net,conn,isHost=false,started=false,lobbyPl=[];
-const show=id=>{['auth','home','lobby','game'].forEach(x=>$('#'+x).classList.toggle('hidden',x!=id));if(id=='home')renderFriends()};
-function draw(v){
- const N=v.pl.length;
- if(N!=seatN){seatN=N;$('#seats').innerHTML=v.pl.map((_,i)=>{const a=(90+((i-v.me+N)%N)*360/N)*Math.PI/180;return`<div class="seat${i==v.me?' me':''}" id="s${i}" style="left:${50+47*Math.cos(a)}%;top:${50+52*Math.sin(a)}%"></div>`}).join('')}
- v.pl.forEach((p,i)=>{const e=$('#s'+i);
-  e.className='seat'+(i==v.me?' me':'')+(p.folded?' fold':'')+(v.cur===i?' turn':'')+(p.win?' win':'');
-  e.innerHTML=`<div class="cards">${p.hand.map(ch).join('')}</div><div class="nm">${p.name}${v.dealer===i?'<span class="dl">D</span>':''}</div><div class="ch">${p.chips} 🪙</div><div class="lb">${p.bet?'<span class="bet">'+p.bet+'</span> ':''}${p.label||''}</div>`});
- $('#board').innerHTML=[0,1,2,3,4].map(i=>v.board[i]?ch(v.board[i]):'<div class="card empty"></div>').join('');
- $('#pot').textContent='Pot : '+v.pot;$('#msg').textContent=v.msg||'';
- const e=v.end;if(e&&e.id!=lastEnd){lastEnd=e.id;U.hands++;U.chips=v.pl[v.me].chips;if(e.won>0){U.wins++;U.biggest=Math.max(U.biggest,e.won)}if(e.rb)U.rebuys++;if(e.sc>U.best){U.best=e.sc;U.bestName=e.hn}save()}
- head();$('#hc').textContent=v.pl[v.me].chips;
- const bar=$('#bar'),k=JSON.stringify(v.ask);
- if(!v.ask){bar.innerHTML='';bar.dataset.k=''}else if(bar.dataset.k!==k){bar.dataset.k=k;buildBar(v.ask)}}
-function buildBar(k){const bar=$('#bar');
- bar.innerHTML=`<button class="red" id="bF">Se coucher</button><button class="grn" id="bC">${k.tc?'Suivre '+Math.min(k.tc,k.chips):'Check'}</button>`+(k.canR?`<span class="rz"><input type="range" id="rs" min="${k.min}" max="${k.max}" step="10" value="${k.min}" aria-label="Montant"><button id="bR"></button></span><button class="sec" id="bH">½ pot</button><button class="sec" id="bP">Pot</button>`:'')+(k.chips>k.tc?`<button class="sec" id="bA">Tapis ${k.chips}</button>`:'');
- const go=a=>{bar.innerHTML='';bar.dataset.k='';sendAct(a)};
- $('#bF').onclick=()=>go({t:'f'});$('#bC').onclick=()=>go({t:'c'});
- if(k.chips>k.tc)$('#bA').onclick=()=>go({t:'r',to:k.max});
- if(k.canR){const rs=$('#rs'),lab=()=>$('#bR').textContent=(k.curBet?'Relancer à ':'Miser ')+Math.min(+rs.value,k.max);lab();rs.oninput=lab;
-  $('#bR').onclick=()=>go({t:'r',to:Math.min(+rs.value,k.max)});
-  const set=v=>{rs.value=Math.max(k.min,Math.min(k.max,Math.round(v/10)*10));lab()};
-  $('#bH').onclick=()=>set(k.curBet+(k.pot+k.tc)/2);$('#bP').onclick=()=>set(k.curBet+k.pot+k.tc)}}
-/* L'hôte envoie à chaque joueur sa propre vue : les cartes des autres restent cachées */
-function bcast(){P.forEach((p,i)=>{if(!p.human||p.gone)return;
- const v={me:i,id:G.id,dealer:G.dealer,board:G.board,pot:G.pot,cur:G.cur,reveal:G.reveal,msg:G.msg,end:G.end?G.end[i]:null,ask:G.cur==i?G.ask:null,
-  pl:P.map((q,j)=>({name:q.name,chips:q.chips,bet:q.bet,folded:q.folded,label:q.label,win:q.win,hand:q.hand.map(c=>j==i||(G.reveal&&!q.folded)?c:0)}))};
- try{p.conn?p.conn.send(v):draw(v)}catch(e){}})}
-const render=bcast;
- 
-/* ---------- Moteur de jeu ---------- */
-function newDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s});for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
-function pay(p,a){a=Math.max(0,Math.min(a,p.chips));p.chips-=a;p.bet+=a;p.total+=a;G.pot+=a;if(!p.chips)p.allIn=true}
-function apply(p,a){
- if(a.t=='f'){p.folded=true;p.label='Couché'}
- else if(a.t=='c'){const tc=G.curBet-p.bet;pay(p,tc);p.label=p.allIn?'Tapis':tc?'Suit':'Check'}
- else{const old=G.curBet;pay(p,Math.min(a.to,p.chips+p.bet)-p.bet);
-  if(p.bet>G.curBet){if(p.bet-old>=G.minRaise)G.minRaise=p.bet-old;G.curBet=p.bet;P.forEach(q=>{if(q!==p&&!q.folded&&!q.allIn)q.pend=true})}
-  p.label=p.allIn?'Tapis':(old?'Relance ':'Mise ')+p.bet}
- p.pend=false}
- 
-const mkAsk=p=>{const tc=G.curBet-p.bet,max=p.chips+p.bet,min=Math.min(G.curBet+G.minRaise,max);return{tc,max,min,canR:p.chips>tc&&min<max,chips:p.chips,curBet:G.curBet,pot:G.pot}};
-function sane(p,a){const k=G.ask;if(!k)return{t:'c'};if(a&&a.t=='r'){if(p.chips<=k.tc)return{t:'c'};return{t:'r',to:Math.min(Math.max(+a.to||0,k.min),k.max)}}return a&&a.t=='f'?{t:'f'}:{t:'c'}}
-function onAct(p,a){if(p.resolve&&G.cur>=0&&P[G.cur]===p){const r=p.resolve;p.resolve=null;r(sane(p,a))}}
-const sendAct=a=>isHost?onAct(P[0],a):conn.send({t:'act',a});
-const humanWait=p=>Promise.race([new Promise(r=>p.resolve=r),sleep(45000).then(()=>({t:G.ask&&G.ask.tc?'f':'c'}))]);
- 
-function strength(p){
- if(!G.board.length){const[a,b]=p.hand.map(c=>c.r).sort((x,y)=>y-x);return Math.min(1,(a+b)/28*.5+(a==b?.35+a/14*.15:0)+(p.hand[0].s==p.hand[1].s?.06:0)+(a-b<=2?.04:0))}
- const s=best([...p.hand,...G.board]),c=Math.floor(s/P5);return[.2+Math.max(...p.hand.map(x=>x.r))/14*.08,.52,.72,.8,.86,.89,.93,.97,1][c]}
-async function botAct(p){
- await sleep(600+Math.random()*700);
- const tc=G.curBet-p.bet,s=strength(p)+(Math.random()-.5)*.2+(p.agg-.5)*.15;
- const rz=f=>({t:'r',to:Math.min(G.curBet+Math.max(G.minRaise,Math.round(G.pot*f/10)*10),p.chips+p.bet)});
- if(!tc)return s>.65||Math.random()<.06?rz(.4+s*.5):{t:'c'};
- if(s>.82&&p.chips>tc&&Math.random()<.7)return rz(.5+Math.random()*.5);
- return s>tc/(G.pot+tc)+.18||(s>.35&&tc<=BB*2)?{t:'c'}:{t:'f'}}
- 
-async function betRound(first){
- P.forEach(p=>p.pend=!p.folded&&!p.allIn);let i=first;
- while(true){
-  const live=P.filter(p=>!p.folded);if(live.length<2)return;
-  const can=live.filter(p=>!p.allIn);if(!can.some(p=>p.pend)||(can.length==1&&can[0].bet>=G.curBet))return;
-  const p=P[i];i=(i+1)%P.length;if(p.folded||p.allIn||!p.pend)continue;
-  G.cur=P.indexOf(p);G.ask=p.human?mkAsk(p):null;say(p.name+(p.human?' doit jouer…':' réfléchit…'));render();
-  const a=p.gone?{t:p.bet<G.curBet?'f':'c'}:p.human?await humanWait(p):await botAct(p);apply(p,a);G.cur=-1;G.ask=null;render();await sleep(250)}}
- 
-async function playHand(){
- P=P.filter(p=>!p.gone);P.forEach(p=>{if(p.chips<(p.human?1:BB)){p.chips=START;p.rb=!!p.human}});
- G.deck=newDeck();G.id++;G.end=null;G.ask=null;G.board=[];G.pot=0;G.reveal=false;G.cur=-1;G.curBet=0;G.minRaise=BB;
- P.forEach(p=>Object.assign(p,{hand:[],bet:0,total:0,folded:false,allIn:false,label:'',win:false}));
- const N=P.length;G.dealer=(G.dealer+1)%N;const sb=N==2?G.dealer:(G.dealer+1)%N,bb=(sb+1)%N;
- pay(P[sb],SB);pay(P[bb],BB);G.curBet=BB;P[sb].label='PB '+P[sb].bet;P[bb].label='GB '+P[bb].bet;
- for(let r=0;r<2;r++)P.forEach(p=>p.hand.push(G.deck.pop()));say('Nouvelle main : les cartes sont distribuées.');render();await sleep(700);
- for(let st=0;st<4;st++){
-  if(st){P.forEach(p=>{p.bet=0;if(!p.folded&&!p.allIn)p.label=''});G.curBet=0;G.minRaise=BB;
-   for(let k=0;k<(st==1?3:1);k++)G.board.push(G.deck.pop());say(['','Flop','Turn','River'][st]);render();await sleep(700)}
-  if(P.filter(p=>!p.folded).length<2)break;
-  await betRound(st?(G.dealer+1)%N:(bb+1)%N)}
- /* Showdown et pots annexes */
- P.forEach(p=>p.bet=0);const live=P.filter(p=>!p.folded),won={};G.cur=-1;
- if(live.length==1){live[0].chips+=G.pot;live[0].win=true;won[live[0].name]=G.pot;say(live[0].name+' remporte '+G.pot+' jetons (tous les autres se sont couchés).')}
- else{
-  G.reveal=true;live.forEach(p=>p.sc=best([...p.hand,...G.board]));
-  const lv=[...new Set(live.map(p=>p.total))].sort((a,b)=>a-b);let prev=0;
-  lv.forEach((L,k)=>{const cap=k==lv.length-1?Infinity:L;let amt=0;P.forEach(p=>amt+=Math.max(0,Math.min(p.total,cap)-prev));
-   const el=live.filter(p=>p.total>=L),top=Math.max(...el.map(p=>p.sc)),w=el.filter(p=>p.sc==top),sh=Math.floor(amt/w.length);
-   w.forEach((p,j)=>{const g=sh+(j?0:amt-sh*w.length);p.chips+=g;p.win=true;won[p.name]=(won[p.name]||0)+g});prev=L});
-  say(Object.keys(won).map(n=>{const p=P.find(x=>x.name==n);return n+' gagne '+won[n]+' ('+hname(p.sc)+')'}).join(' · '))}
- G.end=P.map(p=>({id:G.id,won:won[p.name]||0,sc:live.length>1&&!p.folded?p.sc:-1,hn:live.length>1&&!p.folded?hname(p.sc):'',rb:!!p.rb}));P.forEach(p=>p.rb=false);
- render();await sleep(7000)}
- 
-async function run(){while(true){await playHand();if(!P.some(p=>p.human&&!p.gone))break}}
- 
-/* ---------- Fenêtres ---------- */
-const openM=h=>{$('#mbox').innerHTML=h+'<div class="row"><button onclick="closeM()">Fermer</button></div>';$('#modal').classList.remove('hidden')},closeM=()=>$('#modal').classList.add('hidden');
-function rules(){openM(`<h2>Règles du Texas Hold'em</h2>
-<h3>But du jeu</h3><p>Remporter le pot en ayant la meilleure combinaison de 5 cartes, ou en poussant tous vos adversaires à se coucher.</p>
-<h3>Déroulement d'une main</h3><ol><li>Le bouton (D) tourne à chaque main. Les deux joueurs à sa gauche posent la petite blind (10) et la grosse blind (20).</li>
-<li>Chaque joueur reçoit 2 cartes privées. Premier tour d'enchères.</li><li><b>Flop</b> : 3 cartes communes, puis enchères.</li><li><b>Turn</b> : 4ᵉ carte commune, puis enchères.</li><li><b>River</b> : 5ᵉ carte commune, dernières enchères.</li><li><b>Abattage</b> : les joueurs restants montrent leurs cartes. Votre meilleure main utilise 0, 1 ou 2 de vos cartes et les cartes communes.</li></ol>
-<h3>Vos actions</h3><ul><li><b>Se coucher</b> : abandonner la main.</li><li><b>Check</b> : passer, si personne n'a misé.</li><li><b>Suivre</b> : égaler la mise en cours.</li><li><b>Miser / Relancer</b> : la relance doit être au moins égale à la mise ou relance précédente.</li><li><b>Tapis</b> : miser tous vos jetons. Si les autres misent davantage, un pot annexe est créé : vous ne pouvez gagner que ce que vous avez couvert.</li></ul>
-<h3>Classement des mains (de la plus forte à la plus faible)</h3>
-<table><tr><td>1. Quinte flush royale</td><td>10-V-D-R-A de la même couleur</td></tr><tr><td>2. Quinte flush</td><td>5 cartes qui se suivent, même couleur</td></tr><tr><td>3. Carré</td><td>4 cartes de même valeur</td></tr><tr><td>4. Full</td><td>Un brelan + une paire</td></tr><tr><td>5. Couleur</td><td>5 cartes de même couleur</td></tr><tr><td>6. Suite</td><td>5 cartes qui se suivent (l'as vaut 1 ou 14)</td></tr><tr><td>7. Brelan</td><td>3 cartes de même valeur</td></tr><tr><td>8. Double paire</td><td>Deux paires</td></tr><tr><td>9. Paire</td><td>2 cartes de même valeur</td></tr><tr><td>10. Carte haute</td><td>Aucune combinaison</td></tr></table>
-<h3>Égalité</h3><p>Les kickers (cartes restantes) départagent les mains de même rang. Si l'égalité persiste, le pot est partagé.</p>
-<h3>Progression</h3><p>Vos jetons, mains jouées, victoires et meilleure main sont enregistrés sur votre compte. Si vous tombez à 0, une recave gratuite de ${START} jetons vous est offerte.</p>`)}
-function profile(){
- const top=Object.values(all()).sort((a,b)=>b.chips-a.chips).slice(0,5);
- openM(`<h2>Profil de ${U.name}</h2><p>Niveau ${level()} · ${TITLES[Math.min(5,Math.floor(level()/3))]} · inscrit le ${new Date(U.joined).toLocaleDateString('fr-FR')}</p>
- <div class="stats"><div><b>${U.chips}</b>jetons</div><div><b>${U.hands}</b>mains jouées</div><div><b>${U.wins}</b>mains gagnées</div><div><b>${U.hands?Math.round(U.wins/U.hands*100):0} %</b>taux de victoire</div><div><b>${U.biggest}</b>plus gros pot</div><div><b>${U.bestName||'—'}</b>meilleure main</div><div><b>${U.rebuys}</b>recaves</div></div>
- <h3>E-mail de récupération</h3><div class="row" style="margin-top:0"><input type="text" id="pe" value="${U.email||''}" placeholder="vous@exemple.fr"><button class="sec" onclick="saveEmail()">Enregistrer</button></div><p id="pm"></p><h3>Classement sur cet appareil</h3><table>${top.map((u,i)=>`<tr><td>${i+1}. ${u.name}</td><td>${u.chips} 🪙</td></tr>`).join('')}</table>`)}
- 
-/* ---------- Transport en ligne : relais MQTT par WebSocket (fonctionne derrière les box et la 4G) ---------- */
-/*NET-START*/
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const rid=()=>Math.random().toString(36).slice(2,10);
-function netConnect(order,opts){return new Promise((ok,ko)=>{let k=0;const next=()=>{if(k>=order.length)return ko(new Error('broker'));const i=order[k++];let done=false;
- const c=mqtt.connect(BROKERS[i],{...opts,clientId:'tv_'+rid(),connectTimeout:6000,reconnectPeriod:0,keepalive:30});
- const fail=()=>{if(done)return;done=true;clearTimeout(t);try{c.end(true)}catch(e){}next()};
- const t=setTimeout(fail,7000);c.once('error',fail);c.once('close',fail);
- c.once('connect',()=>{if(done)return;done=true;clearTimeout(t);c.removeListener('error',fail);c.removeListener('close',fail);c.on('error',()=>{});c.options.reconnectPeriod=2000;ok({c,i})})};next()})}
-async function netHost(room,cb){
- const{c,i}=await netConnect([0,1],{will:{topic:`tvert/${room}/x`,payload:'closed',qos:0}}),conns={};
- const mk=cid=>conns[cid]||(conns[cid]={cid,send:d=>c.publish(`tvert/${room}/c/${cid}`,JSON.stringify(d),{qos:1})});
- await new Promise((ok,ko)=>c.subscribe(`tvert/${room}/h`,{qos:1},e=>e?ko(e):ok()));
- c.on('message',(t,m)=>{let d;try{d=JSON.parse(m.toString())}catch(e){return}if(!d||!d.cid)return;const cn=mk(d.cid);if(d.t=='bye'){cb.leave(cn);delete conns[d.cid]}else cb.msg(cn,d)});
- c.on('close',()=>cb.status('down'));c.on('connect',()=>cb.status('up'));
- return{code:i+room,close:()=>{try{c.publish(`tvert/${room}/x`,'closed');c.end()}catch(e){}}}}
-async function netJoin(code,cb){
- const i=+code[0],room=code.slice(1);if(!(i in BROKERS)||!/^[A-Z2-9]{4}$/.test(room))throw new Error('code');const cid=rid();
- const{c}=await netConnect([i],{will:{topic:`tvert/${room}/h`,payload:JSON.stringify({cid,t:'bye'}),qos:1}});
- await new Promise((ok,ko)=>c.subscribe([`tvert/${room}/c/${cid}`,`tvert/${room}/x`],{qos:1},e=>e?ko(e):ok()));
- c.on('message',(t,m)=>{if(t.endsWith('/x'))return cb.closed();let d;try{d=JSON.parse(m.toString())}catch(e){return}cb.msg(d)});
- c.on('close',()=>cb.status('down'));c.on('connect',()=>cb.status('up'));
- return{send:d=>c.publish(`tvert/${room}/h`,JSON.stringify({cid,...d}),{qos:1}),close:()=>{try{c.publish(`tvert/${room}/h`,JSON.stringify({cid,t:'bye'}));c.end()}catch(e){}}}}
-/*NET-END*/
- 
- 
-/* ---------- Amis : codes d'amis, demandes, présence (via le relais MQTT) ---------- */
-/*SOC-START*/
-const Soc={c:null,tb:''},reqs={},pres={},CODE6=/^[A-Z2-9]{6}$/;
-const mkCode=()=>[...Array(6)].map(()=>AL[Math.random()*AL.length|0]).join('');
-const socPub=(t,d)=>Soc.c&&Soc.c.publish(t,d?JSON.stringify(d):'',{qos:1,retain:true});
-const socPresence=tb=>{Soc.tb=tb;socPub('tvert/p/'+U.code,{n:U.name,t:tb})};
-const socWatch=a=>Soc.c&&a.length&&Soc.c.subscribe(a.map(x=>'tvert/p/'+x),{qos:1});
-async function socStart(onMsg){
- const{c}=await netConnect([0,1],{will:{topic:'tvert/p/'+U.code,payload:'',retain:true,qos:1}});Soc.c=c;
- c.on('message',(t,m)=>{const s=m.toString();let d=null;try{d=s?JSON.parse(s):null}catch(e){}onMsg(t.split('/'),d)});
- c.on('connect',()=>socPresence(Soc.tb));await new Promise((ok,ko)=>c.subscribe('tvert/f/'+U.code+'/#',{qos:1},e=>e?ko(e):ok()));socPresence(Soc.tb)}
-function socMsg(p,d){
- if(p[1]=='f'&&!CODE6.test(p[4]||''))return;if(p[1]=='p'&&!CODE6.test(p[2]||''))return;
- const nm=d?String(d.n||'').replace(/[^\w\-]/g,'').slice(0,16)||'Joueur':'';
- if(p[1]=='p'){if(d)pres[p[2]]={n:nm,t:/^[0-9][A-Z2-9]{4}$/.test(d.t)?d.t:''};else delete pres[p[2]]}
- else if(p[1]=='f'){const k=p[3],o=p[4],base='tvert/f/'+U.code+'/'+k+'/'+o,has=U.friends.some(x=>x.code==o);
-  if(!d){if(k=='r')delete reqs[o]}
-  else if(k=='r'){if(has)socPub(base,null);else reqs[o]=nm}
-  else if(k=='a'){if(!has){U.friends.push({code:o,name:nm});save();socWatch([o])}socPub(base,null)}
-  else if(k=='d'){U.friends=U.friends.filter(x=>x.code!=o);save();socPub(base,null)}}
- renderFriends()}
-function addFriend(){const c=$('#fc').value.trim().toUpperCase(),st=$('#fs');
- if(!CODE6.test(c))return st.textContent="Code invalide : 6 caractères, par exemple K7QX2M.";
- if(c==U.code)return st.textContent="C'est votre propre code !";
- if(U.friends.some(x=>x.code==c))return st.textContent='Cette personne est déjà dans vos amis.';
- if(!Soc.c)return st.textContent="Le service d'amis est indisponible pour le moment.";
- socPub('tvert/f/'+c+'/r/'+U.code,{n:U.name});$('#fc').value='';st.textContent="Demande envoyée ✔ Votre ami la verra dès qu'il sera connecté."}
-function acceptReq(o){if(!reqs[o])return;U.friends.push({code:o,name:reqs[o]});save();delete reqs[o];socPub('tvert/f/'+U.code+'/r/'+o,null);socPub('tvert/f/'+o+'/a/'+U.code,{n:U.name});socWatch([o]);renderFriends()}
-function declineReq(o){delete reqs[o];socPub('tvert/f/'+U.code+'/r/'+o,null);renderFriends()}
-function delFriend(o){if(!confirm('Retirer cet ami de votre liste ?'))return;U.friends=U.friends.filter(x=>x.code!=o);save();delete pres[o];Soc.c&&Soc.c.unsubscribe('tvert/p/'+o);socPub('tvert/f/'+o+'/d/'+U.code,{n:U.name});renderFriends()}
-/*SOC-END*/
-async function socInit(){try{await socStart(socMsg);socWatch(U.friends.map(x=>x.code));renderFriends()}catch(e){$('#fs').textContent="Le service d'amis est indisponible pour le moment."}}
-function renderFriends(){const el=$('#fl');if(!el||!U)return;$('#mc').textContent=U.code;
- const rq=Object.keys(reqs).map(c=>`<li>📩 <b>${reqs[c]}</b> veut devenir votre ami <span style="margin-left:auto"><button class="grn" onclick="acceptReq('${c}')">Accepter</button> <button class="sec" onclick="declineReq('${c}')">Refuser</button></span></li>`).join('');
- const fr=U.friends.map(f=>{const p=pres[f.code];return`<li>${p?'🟢':'⚪'} <b>${f.name}</b> <span style="opacity:.7">${p?(p.t?'à une table':'en ligne'):'hors ligne'}</span>${p&&p.t?` <button onclick="join('${p.t}')">Rejoindre</button>`:''}<button class="sec" onclick="delFriend('${f.code}')" aria-label="Retirer ${f.name}">✕</button></li>`}).join('');
- el.innerHTML=rq+fr||"<li>Aucun ami pour l'instant. Échangez vos codes amis pour vous ajouter.</li>"}
-function saveEmail(){const e=$('#pe').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return $('#pm').textContent='Adresse e-mail invalide.';U.email=e;save();$('#pm').textContent='E-mail enregistré ✔'}
- 
-/* ---------- Mot de passe oublié (code envoyé par e-mail via EmailJS) ---------- */
-// À remplir une fois : voir les explications fournies avec le jeu (compte gratuit sur emailjs.com)
-const MAIL={service:'',template:'',key:''};
-const rnd6=()=>String((window.crypto?crypto.getRandomValues(new Uint32Array(1))[0]:Math.random()*1e9)%1e6|0).padStart(6,'0');
-function forgot(){openM(`<h2>Mot de passe oublié</h2><p>Saisissez votre pseudo : un code à 6 chiffres est envoyé à l'adresse e-mail du compte.</p><input type="text" id="fu" placeholder="Pseudo" value="${$('#un').value.trim()}"><p id="fe" class="er" role="alert"></p><div class="row" style="margin-top:.4rem"><button onclick="sendCode()">Envoyer le code</button></div>`)}
-async function sendCode(){
- const k=$('#fu').value.trim().toLowerCase(),us=all(),u=us[k],e=$('#fe');e.textContent='';
- if(!MAIL.key)return e.textContent="L'envoi d'e-mails n'est pas encore configuré sur ce site (voir MAIL dans le code).";
- if(!u)return e.textContent="Aucun compte avec ce pseudo sur cet appareil.";
- if(!u.email)return e.textContent="Ce compte n'a pas d'e-mail enregistré : connectez-vous et ajoutez-le dans « Profil ».";
- const code=rnd6();u.reset={h:await hash(code,u.salt),exp:Date.now()+15*60000,tries:0};put(us);
- try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:MAIL.service,template_id:MAIL.template,user_id:MAIL.key,template_params:{to_email:u.email,pseudo:u.name,code}})});
-  if(!r.ok)throw 0}catch(x){return e.textContent="L'e-mail n'a pas pu être envoyé. Réessayez dans un instant."}
- const m=u.email.replace(/^(.).*(@.*)$/,'$1***$2');
- $('#mbox').innerHTML=`<h2>Nouveau mot de passe</h2><p>Un code a été envoyé à <b>${m}</b> (valable 15 minutes). Pensez à vérifier vos courriers indésirables.</p><input type="text" id="fk" placeholder="Code à 6 chiffres" inputmode="numeric" maxlength="6"><label>Nouveau mot de passe<input type="password" id="fp" autocomplete="new-password"></label><p id="fe" class="er" role="alert"></p><div class="row"><button onclick="resetPw('${k}')">Changer le mot de passe</button><button class="sec" onclick="closeM()">Annuler</button></div>`}
-async function resetPw(k){
- const us=all(),u=us[k],e=$('#fe'),code=$('#fk').value.trim(),pw=$('#fp').value;
- if(!u||!u.reset||Date.now()>u.reset.exp)return e.textContent='Code expiré : demandez-en un nouveau.';
- if(pw.length<6)return e.textContent='Mot de passe : 6 caractères minimum.';
- if(++u.reset.tries>5){delete u.reset;put(us);return e.textContent='Trop d\'essais : demandez un nouveau code.'}
- if(await hash(code,u.salt)!==u.reset.h){put(us);return e.textContent='Code incorrect.'}
- u.salt=Math.random().toString(36).slice(2);u.hash=await hash(pw,u.salt);delete u.reset;put(us);closeM();$('#un').value=u.name;$('#pw').value='';$('#err').textContent='Mot de passe modifié ✔ Vous pouvez vous connecter.'}
- 
-const BOTS=['Lucky Luc','Madame Rouge','Le Professeur','Jack Pot'];
-const me=()=>({name:U.name,chips:U.chips,human:true,hand:[]});
-function solo(){isHost=true;lobbyPl=[me()];startGame(true)}
-const setSt=(t,c)=>{$('#st').textContent=t;$('#st').className=c||''};
-const rosterUI=n=>{$('#lt').textContent='Joueurs connectés ('+n.length+'/6)';$('#lp').innerHTML=n.map((x,i)=>'<li>'+(i?'🟢 ':'👑 ')+x+(i?'':' (hôte)')+(x==U.name?' — vous':'')+'</li>').join('')};
-const updGo=()=>{const ok=lobbyPl.length>=2||$('#bots').checked;$('#go').disabled=!ok;$('#wt').textContent=ok?'':"En attente d'au moins un ami… (ou cochez les bots pour jouer sans eux).";};
-function copyLink(){const l=$('#lk');l.select();try{navigator.clipboard.writeText(l.value)}catch(e){document.execCommand('copy')}$('#cp').textContent='Copié ✔';setTimeout(()=>$('#cp').textContent='Copier',1500)}
-async function hostTable(){
- isHost=true;lobbyPl=[me()];const room=[...Array(4)].map(()=>AL[Math.random()*AL.length|0]).join('');
- show('lobby');$('#code').textContent='…';$('#lk').value='';['lkr','bl','hs'].forEach(x=>$('#'+x).classList.remove('hidden'));
- setSt('Création de la table…');rosterUI([U.name]);updGo();
- try{net=await netHost(room,{msg:onData,leave:onLeave,status:x=>setSt(x=='up'?'Table prête ✔':'Connexion au serveur perdue, reconnexion…',x=='up'?'ok':'er')});
-  $('#code').textContent=net.code;$('#lk').value=location.href.split('#')[0]+'#'+net.code;lobbyBcast();socPresence(net.code);
-  setSt('Table prête ✔ Envoyez le lien à vos amis : ils apparaîtront ci-dessous dès leur connexion. Gardez cette page ouverte.'+(location.protocol=='file:'?' ⚠ Vous avez ouvert le jeu depuis un fichier : ce lien ne marchera pas pour vos amis. Hébergez le jeu sur GitHub Pages.':''),'ok')}
- catch(e){setSt('Impossible de joindre le serveur de parties. Vérifiez votre connexion, puis quittez la table et réessayez.','er')}}
-function lobbyBcast(){const pl=lobbyPl.map(p=>p.name);rosterUI(pl);updGo();lobbyPl.forEach(p=>p.conn&&p.conn.send({t:'lobby',pl}))}
-function onData(c,d){
- if(d.t=='hello'){
-  if(started)return c.send({t:'busy'});if(lobbyPl.length>=6)return c.send({t:'full'});
-  if(lobbyPl.some(p=>p.conn==c))return c.send({t:'lobby',pl:lobbyPl.map(p=>p.name)});
-  let n=String(d.name).replace(/[^\w\-]/g,'').slice(0,16)||'Joueur';while(lobbyPl.some(p=>p.name==n))n=n.slice(0,14)+'_2';
-  lobbyPl.push({name:n,chips:Math.max(0,Math.min(+d.chips||0,1e7))||START,human:true,conn:c,hand:[]});lobbyBcast()}
- else if(d.t=='act'){const p=lobbyPl.find(x=>x.conn==c);if(p)onAct(p,d.a)}}
-function onLeave(c){const p=lobbyPl.find(x=>x.conn==c);if(!p)return;
- if(started){p.gone=true;onAct(p,{t:'f'})}else{lobbyPl=lobbyPl.filter(x=>x!=p);lobbyBcast()}}
-async function join(code){
- if(!code)return;code=code.toUpperCase();location.hash=code;isHost=false;show('lobby');$('#code').textContent=code;
- ['lkr','bl','hs'].forEach(x=>$('#'+x).classList.add('hidden'));$('#wt').textContent='';rosterUI([]);$('#lt').textContent='';
- setSt('Connexion au serveur…');let got=false;
- try{conn=await netJoin(code,{status:()=>{},closed:()=>{alert("L'hôte a fermé la table.");location.hash='';location.reload()},
-  msg:d=>{got=true;if(d.pl&&d.me!==undefined)draw(d);else if(d.t=='lobby'){rosterUI(d.pl);setSt("Connecté à la table ✔ En attente du lancement par l'hôte.",'ok')}else if(d.t=='start')show('game');
-   else if(d.t=='busy'||d.t=='full')setSt(d.t=='busy'?'La partie a déjà commencé : attendez la prochaine.':'La table est pleine (6 joueurs).','er')}})}
- catch(e){return setSt(e.message=='code'?"Code de table invalide. Il comporte 5 caractères, par exemple 0K7QX.":'Impossible de joindre le serveur de parties. Vérifiez votre connexion, puis quittez et réessayez.','er')}
- setSt('Recherche de la table '+code+'…');
- for(let n=0;n<5&&!got;n++){conn.send({t:'hello',name:U.name,chips:U.chips});await sleep(2500)}
- if(!got)setSt("Table introuvable. Vérifiez le code et que l'hôte a gardé sa page ouverte.",'er')}
- 
-function startGame(bots){
- P=[...lobbyPl];if(bots){let i=0;while(P.length<5)P.push({name:BOTS[i++],chips:START,agg:.3+Math.random()*.5,hand:[]})}
- if(P.length<2)return alert('Il faut au moins 2 joueurs, ou cochez « Compléter avec des bots ».');
- started=true;socPresence('');P.forEach(p=>p.conn&&p.conn.send({t:'start'}));show('game');G={dealer:-1,board:[],pot:0,cur:-1,id:0};run()}
- 
-/* ---------- Démarrage ---------- */
-function enter(k){
- K=k;U=all()[k];if(!U.code)U.code=mkCode();U.friends=U.friends||[];save();$('#hn').textContent=U.name;head();if(location.protocol=='file:')$('#fb').classList.remove('hidden');socInit();
- if(!localStorage['pk_seen_'+k]){localStorage['pk_seen_'+k]=1;rules()}
- if(location.hash.length>1)join(location.hash.slice(1));else show('home')}
-const s=localStorage.getItem('pk_session');
-if(s&&all()[s])enter(s);else show('auth');
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!$('#auth').classList.contains('hidden'))auth('log');if(e.key=='Escape')closeM()});
+function ev5(c){const r=c.map(n=>n%13+2).sort((a,b)=>b-a),f=c.every(n=>(n/13|0)==(c[0]/13|0)),m={};
+ r.forEach(x=>m[x]=(m[x]||0)+1);
+ const g=Object.keys(m).map(Number).sort((a,b)=>m[b]-m[a]||b-a),cs=g.map(x=>m[x]).join("");
+ const st=g.length==5&&(r[0]-r[4]==4?r[0]:(r.join()=="14,5,4,3,2"?5:0));
+ const cat=st&&f?8:cs=="41"?7:cs=="32"?6:f?5:st?4:cs=="311"?3:cs=="221"?2:cs=="2111"?1:0;
+ return [cat,...(st?[st]:g),0,0,0,0,0].slice(0,6).reduce((a,x)=>a*15+x,0)}
+function best(c){let b=-1;const k=(s,a)=>{if(a.length==5){b=Math.max(b,ev5(a));return}for(let i=s;i<c.length;i++)k(i+1,[...a,c[i]])};k(0,[]);return b}
+const hname=s=>NAMES[Math.floor(s/15**5)];
+
+/* ---------- Moteur de jeu (hôte uniquement) ---------- */
+function newDeck(){const d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
+function log(t){S.log.push(t);if(S.log.length>30)S.log.shift()}
+function addPlayer(n,k){let i=S.players.findIndex(p=>p.tok==k);
+ if(i>=0){S.players[i].conn=true;S.players[i].name=n;return i}
+ if(S.players.length>=9)return -1;
+ S.players.push({name:n,tok:k,chips:START,bet:0,total:0,folded:false,allin:false,inHand:false,acted:false,cards:[],conn:true,won:0,s:0});
+ log(n+" a rejoint la table");return S.players.length-1}
+function rebuy(i){const p=S.players[i];if(p.chips==0&&!(S.phase=="hand"&&p.inHand)){p.chips=START;log(p.name+" a racheté "+START);push()}}
+function startHand(){clearTimeout(S.t);const P=S.players,el=P.map((p,i)=>i).filter(i=>P[i].chips>0&&P[i].conn);
+ if(el.length<2){S.phase="wait";S.turn=-1;push();return}
+ P.forEach(p=>{p.bet=p.total=p.won=0;p.folded=p.allin=p.acted=p.inHand=false;p.cards=[]});
+ el.forEach(i=>P[i].inHand=true);S.deck=newDeck();S.board=[];S.phase="hand";
+ const nx=i=>{do{i=(i+1)%P.length}while(!P[i].inHand);return i};
+ let d=S.dealer;d=nx(d<0?P.length-1:d);S.dealer=d;
+ const sb=el.length==2?d:nx(d),bb=nx(sb);
+ el.forEach(i=>P[i].cards=[S.deck.pop(),S.deck.pop()]);
+ pay(P[sb],SB);pay(P[bb],BB);S.cur=BB;S.minRaise=BB;
+ log("— Nouvelle main —");step(bb)}
+function pay(p,a){a=Math.min(a,p.chips);p.chips-=a;p.bet+=a;p.total+=a;if(p.chips==0)p.allin=true;return a}
+function step(i){const P=S.players,al=P.filter(p=>p.inHand&&!p.folded);
+ if(al.length<2)return end();
+ const ac=al.filter(p=>!p.allin);
+ if(ac.length>1||(ac.length==1&&ac[0].bet<S.cur)){
+  for(let k=1;k<=P.length;k++){const j=(i+k)%P.length,p=P[j];
+   if(p.inHand&&!p.folded&&!p.allin&&(!p.acted||p.bet<S.cur)){S.turn=j;return turnStart()}}}
+ if(S.board.length==5)return end();
+ P.forEach(p=>{p.bet=0;p.acted=false});S.cur=0;S.minRaise=BB;
+ S.deck.pop();for(let n=S.board.length?1:3;n>0;n--)S.board.push(S.deck.pop());
+ step(S.dealer)}
+function turnStart(){push();const p=S.players[S.turn],t=S.turn;
+ if(!p.conn)setTimeout(()=>{if(S.turn==t&&S.phase=="hand"&&!p.conn)act(t,p.bet>=S.cur?"call":"fold")},800)}
+function act(i,a,x){const p=S.players[i];if(!S||S.phase!="hand"||S.turn!=i)return;
+ if(a=="fold"){p.folded=true;log(p.name+" se couche")}
+ else if(a=="call"){const n=pay(p,S.cur-p.bet);log(n?p.name+(p.allin?" fait tapis (":" suit (")+n+")":p.name+" check")}
+ else if(a=="raise"){const mx=p.bet+p.chips;let to=Math.min(Math.floor(+x)||0,mx);
+  if(to<S.cur+S.minRaise&&to<mx)to=Math.min(S.cur+S.minRaise,mx);
+  if(to<=S.cur)return act(i,"call");
+  pay(p,to-p.bet);const sz=p.bet-S.cur;if(sz>=S.minRaise)S.minRaise=sz;
+  log(p.name+(p.allin?" fait tapis à ":S.cur?" relance à ":" mise ")+p.bet);S.cur=p.bet;
+  S.players.forEach((q,j)=>{if(j!=i)q.acted=false})}
+ p.acted=true;step(i)}
+function end(){const P=S.players,al=P.filter(p=>p.inHand&&!p.folded),tot=P.reduce((a,p)=>a+p.total,0);
+ S.turn=-1;S.phase="showdown";let pots=[];
+ if(al.length==1)pots=[{amt:tot,el:al}];
+ else{al.forEach(p=>p.s=best([...p.cards,...S.board]));let prev=0;
+  [...new Set(al.map(p=>p.total))].sort((a,b)=>a-b).forEach(L=>{
+   pots.push({amt:P.reduce((a,p)=>a+Math.max(0,Math.min(p.total,L)-prev),0),el:al.filter(p=>p.total>=L)});prev=L})}
+ pots.forEach(po=>{let w=po.el;if(al.length>1){const m=Math.max(...w.map(p=>p.s));w=w.filter(p=>p.s==m)}
+  const sh=Math.floor(po.amt/w.length);w.forEach(p=>{p.chips+=sh;p.won+=sh});w[0].chips+=po.amt-sh*w.length;w[0].won+=po.amt-sh*w.length});
+ P.filter(p=>p.won).forEach(p=>log(p.name+" gagne "+p.won+(al.length>1?" ("+hname(p.s)+")":"")));
+ S.t=setTimeout(startHand,8000);push()}
+function viewFor(i){const sd=S.phase=="showdown"&&S.players.filter(p=>p.inHand&&!p.folded).length>1;
+ return{ph:S.phase,board:S.board,pot:S.players.reduce((a,p)=>a+p.total,0),cur:S.cur,min:S.minRaise,turn:S.turn,dealer:S.dealer,me:i,log:S.log.slice(-3),
+  pl:S.players.map((p,j)=>({n:p.name,c:p.chips,b:p.bet,f:p.folded,a:p.allin,h:p.inHand,o:p.conn,w:p.won,
+   k:j==i||(sd&&p.inHand&&!p.folded)?p.cards:(p.inHand&&!p.folded?[-1,-1]:[]),
+   hn:sd&&p.inHand&&!p.folded?hname(p.s):""}))}}
+function push(){Object.entries(conns).forEach(([i,c])=>{if(c.open&&S.players[i]&&S.players[i].conn)c.send(viewFor(+i))});render(viewFor(0))}
+function send(m){if(isHost){if(m.t=="act")act(0,m.a,m.x);else if(m.t=="rebuy")rebuy(0)}else if(up)up.send(m)}
+
+/* ---------- Réseau ---------- */
+function rc(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[rnd(a.length)];return s}
+function getName(){const n=($("#nm")||{}).value;const v=(n||ls("pkn")).trim();if(!v){home("Entre ton prénom d’abord.");return ""}ls("pkn",v);return v}
+function hostGame(){const n=getName();if(!n)return;isHost=true;code=rc();peer=new Peer("pkr-"+code);
+ peer.on("open",()=>{S={players:[],phase:"lobby",board:[],deck:[],dealer:-1,turn:-1,cur:0,minRaise:BB,log:[]};addPlayer(n,tok);push()});
+ peer.on("error",e=>{if(e.type=="unavailable-id"){peer.destroy();hostGame()}else home("Erreur réseau : "+e.type)});
+ peer.on("connection",c=>{c.on("data",m=>{
+  if(m.t=="join"){const i=addPlayer(m.n,m.k);if(i<0){c.send({full:1});return}conns[i]=c;c.pi=i;S.players[i].conn=true;push();
+   if(S.phase=="hand"&&S.turn==i)turnStart()}
+  else if(c.pi!=null){if(m.t=="act")act(c.pi,m.a,m.x);else if(m.t=="rebuy")rebuy(c.pi)}});
+  c.on("close",()=>{const i=c.pi;if(i!=null&&conns[i]===c){S.players[i].conn=false;log(S.players[i].name+" a été déconnecté");
+   if(S.phase=="hand"&&S.turn==i)turnStart();else push()}})})}
+function join(c){const n=getName();if(!n)return;code=(c||$("#cd").value).trim().toUpperCase();if(!code)return;
+ peer=new Peer();peer.on("open",()=>{const cn=peer.connect("pkr-"+code,{reliable:true});up=cn;
+  cn.on("open",()=>cn.send({t:"join",n,k:tok}));cn.on("data",render);
+  cn.on("close",()=>{document.body.insertAdjacentHTML("beforeend","<div class=ban>Connexion perdue — reconnexion…</div>");setTimeout(()=>{location.hash=code;location.reload()},2500)})});
+ peer.on("error",e=>home(e.type=="peer-unavailable"?"Table introuvable. Vérifie le code et demande à l’hôte de garder son onglet ouvert.":"Erreur réseau : "+e.type))}
+
+/* ---------- Interface ---------- */
+function home(msg){document.body.className="";$("#app").innerHTML=`<div class=home><h1>Poker entre amis</h1><p>Texas Hold’em, sans limite. 1 000 jetons chacun, blindes 10/20.</p>
+<label>Ton prénom<input id=nm maxlength=14 value="${esc(ls("pkn"))}"></label>
+${hashCode?`<button class=pri onclick="join('${esc(hashCode)}')">Rejoindre la table ${esc(hashCode)}</button><button onclick="location.hash='';location.reload()">Créer ma propre table</button>`
+:`<button class=pri onclick=hostGame()>Créer une table</button><div class=or>ou rejoindre une table</div><input id=cd placeholder="Code de la table" maxlength=5 style="text-transform:uppercase"><button onclick=join()>Rejoindre</button>`}
+${msg?`<p class=err>${esc(msg)}</p>`:""}</div>`}
+const card=n=>n<0?'<i class="cd bk"></i>':`<i class="cd${(n/13|0)==1||(n/13|0)==2?" r":""}">${"23456789TJQKA"[n%13].replace("T","10")}<span>${SU[n/13|0]}</span></i>`;
+function link(){return location.origin+location.pathname+"#"+code}
+function copyLink(){const l=link();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>alert("Lien copié ! Envoie-le à tes amis."),()=>prompt("Copie ce lien :",l))}
+function status(p,v,i){if(!p.o)return "hors ligne";if(v.ph=="showdown"&&(p.w||p.hn))return(p.w?"+"+p.w+" ":"")+p.hn;
+ if(p.f)return "couché";if(p.a)return "tapis";if(p.b)return "mise "+p.b;if(!p.h&&v.ph=="hand")return "attend la prochaine main";return ""}
+function render(v){if(v.full)return home("La table est pleine (9 joueurs).");V=v;const me=v.pl[v.me],mine=v.turn==v.me&&v.ph=="hand",live=v.ph=="lobby"||v.ph=="wait";
+ let h=`<div class=top><b>Poker entre amis</b><span>Table ${esc(code)}</span><button onclick=copyLink()>Copier le lien d’invitation</button></div>
+<div class=felt><div class=board>${[0,1,2,3,4].map(i=>v.board[i]!=null?card(v.board[i]):'<i class="cd em"></i>').join("")}</div>
+<div class=pot>${v.pot?"Pot : "+v.pot:""}</div><div class=msg>${v.log.map(esc).join("<br>")}</div></div>
+<div class=seats>${v.pl.map((p,i)=>`<div class="seat${i==v.turn?" on":""}${i==v.me?" me":""}${p.f||(!p.h&&v.ph!="lobby")?" dim":""}"><div class=nm>${esc(p.n)}${i==v.me?" (toi)":""}${i==v.dealer&&!live?" <u>D</u>":""}</div><div class=ch>${p.c}</div><div class=cs>${p.k.map(card).join("")}</div><div class=st>${status(p,v,i)}</div></div>`).join("")}</div>`;
+ if(live){const ok=v.pl.filter(p=>p.c>0&&p.o).length>=2;
+  h+=`<div class=panel>${v.pl.length<2?`<p>Envoie ce lien à tes amis pour qu’ils te rejoignent :</p><p><b style="color:var(--ivory)">${esc(link())}</b></p>`:""}
+  ${isHost?`<button class=pri ${ok?"":"disabled"} onclick=startHand()>${v.ph=="wait"?"Relancer une main":"Lancer la partie"}</button>${ok?"":"<p>Il faut au moins 2 joueurs avec des jetons.</p>"}`:"<p>En attente du lancement par l’hôte…</p>"}</div>`}
+ if(me.c==0&&(v.ph!="hand"||!me.h))h+=`<div class=panel><button class=pri onclick="send({t:'rebuy'})">Racheter 1 000 jetons</button></div>`;
+ if(mine){const call=Math.min(v.cur-me.b,me.c),mx=me.b+me.c,mn=Math.min(v.cur+v.min,mx),can=mx>v.cur;
+  if(rv<mn||rv>mx)rv=mn;
+  h+=`<div class=act><div class=row><button class=dg onclick="send({t:'act',a:'fold'})">Se coucher</button><button class=pri onclick="send({t:'act',a:'call'})">${call?(call>=me.c?"Tapis "+call:"Suivre "+call):"Check"}</button></div>
+  ${can?`<div class=row><input type=range id=rs min=${mn} max=${mx} step=10 value=${rv} oninput="rv=+this.value;$('#rn').value=rv"><input type=number id=rn min=${mn} max=${mx} value=${rv} onchange="rv=+this.value;$('#rs').value=rv"><button onclick="send({t:'act',a:'raise',x:rv})">${v.cur?"Relancer":"Miser"}</button><button onclick="send({t:'act',a:'raise',x:${mx}})">Tapis</button></div>`:""}</div>`}
+ else if(v.ph=="hand"&&isHost&&v.turn>=0)h+=`<div class=panel><p>C’est à ${esc(v.pl[v.turn].n)} de jouer.</p><button onclick="act(S.turn,'fold')">Le coucher d’office</button></div>`;
+ else if(v.ph=="hand"&&v.turn>=0)h+=`<div class=panel><p>C’est à ${esc(v.pl[v.turn].n)} de jouer.</p></div>`;
+ $("#app").innerHTML=h}
+
+if(hashCode&&ls("pkn"))join(hashCode);else home();
 </script>
 </body>
 </html>
- 
